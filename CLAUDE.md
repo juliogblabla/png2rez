@@ -1,0 +1,34 @@
+# Notes for AI coding assistants
+
+png2rez: a host build tool that converts PNG files into classic Macintosh
+icon resources (`ICON`, `ICN#`, `icl4`, `icl8`, `ics#`, `ics4`, `ics8`),
+meant to be integrated into [Retro68](https://github.com/autc04/Retro68).
+Read [docs/DESIGN.md](docs/DESIGN.md) for the overview and
+[docs/adr/](docs/adr/README.md) for the decisions behind it.
+
+A local Retro68 checkout is at `~/Retro68` and its build at
+`~/Retro68-build`: look there to match its conventions.
+
+## Build and test
+
+No code yet. When there is, put the commands here.
+
+## Rules for this code
+
+- **License: GPL-3.0-or-later** (ADR-0002). Every source file starts with
+  `SPDX-License-Identifier: GPL-3.0-or-later` and a copyright line. Only
+  add third-party code under a GPL-3.0-compatible license, and say where
+  it comes from.
+- **Fit Retro68:** prefer the languages, libraries and build system that
+  Retro68's own host tools use, so the code can be merged there.
+- Don't make design decisions silently: propose them, and record the
+  agreed ones as ADRs.
+
+## Keeping the documents current
+
+- A new design decision, or a change to an old one, gets an ADR in
+  `docs/adr/` (copy `template.md`; supersede rather than rewrite), listed
+  in `docs/adr/README.md` and in section 3 of docs/DESIGN.md.
+- User-visible changes go under "Unreleased" in CHANGELOG.md.
+- Update docs/DESIGN.md when the architecture changes, and add a line to
+  its development log for each significant step.

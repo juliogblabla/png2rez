@@ -1,0 +1,10 @@
+# Build output (cmake -B build)
+/build/
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+
+# macOS Finder metadata
+.DS_Store

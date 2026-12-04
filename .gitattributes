@@ -1,0 +1,7 @@
+# Normalize line endings of text files in the repository
+* text=auto
+
+# Images and generated resource files are binary: no diffs, no conversion
+*.png  binary
+*.rsrc binary
+*.bin  binary
