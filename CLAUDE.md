@@ -11,10 +11,17 @@ A local Retro68 checkout is at `~/Retro68` and its build at
 
 ## Build and test
 
-No code yet. When there is, put the commands here.
+```sh
+cmake -S . -B build              # needs Boost (program_options, unit_test_framework)
+cmake --build build              # must finish with no warnings
+(cd build && ctest --output-on-failure)
+```
 
 Clone with `git clone --recursive`, or run `git submodule update --init`:
-stb_image is a git submodule in `third_party/stb` (ADR-0005).
+stb_image is a git submodule in `third_party/stb` (ADR-0005). Retro68's
+Rez is at `~/Retro68-build/toolchain/bin/Rez`; when CMake finds it, the
+build also makes the samples in `samples/` (see samples/README.md). You can't look at icons on a Mac: say what you couldn't check, and
+add cases to [docs/TESTING.md](docs/TESTING.md).
 
 ## Rules for this code
 
@@ -28,6 +35,13 @@ stb_image is a git submodule in `third_party/stb` (ADR-0005).
   with `STB_IMAGE_IMPLEMENTATION` and `STBI_ONLY_PNG`. stb refuses
   contributions made or reviewed with AI: never draft issues or pull
   requests for it.
+- **Tests:** expected bytes in unit tests are worked out by hand from the
+  layouts in docs/DESIGN.md (section 2.3), never copied from png2rez's
+  output (ADR-0014). Every new option or error gets a command-line test.
+- **Palettes** are data in `palettes/*.hex`, compiled in by CMake
+  (ADR-0013). The line order is the color index: never reorder.
+- **Quote `#`** in shell and CMake (`"ICN#"`): unquoted, it starts a
+  comment (ADR-0012).
 - **Fit Retro68:** prefer the languages, libraries and build system that
   Retro68's own host tools use, so the code can be merged there.
 - Don't make design decisions silently: propose them, and record the

@@ -15,13 +15,15 @@ author accepts it.
 |---|---|---|
 | [0001](0001-record-decisions-as-adrs.md) | Record decisions as ADRs | accepted |
 | [0002](0002-license-gpl-3.0-or-later.md) | License under GPL-3.0-or-later, like Retro68 | accepted |
-| [0003](0003-one-resource-per-run-cli.md) | A command-line tool that converts one resource per run | proposed |
-| [0004](0004-any-png-for-any-type.md) | Any PNG for any resource type: one per size, or one per depth | proposed |
+| [0003](0003-one-resource-per-run-cli.md) | A command-line tool that converts one resource per run | accepted |
+| [0004](0004-any-png-for-any-type.md) | Any PNG for any resource type: one per size, or one per depth | accepted |
 | [0005](0005-decode-with-stb-image.md) | Decode PNGs with stb_image, from a git submodule | accepted |
-| [0006](0006-nearest-color-redmean.md) | Map colors to the system palettes by nearest color (redmean) | proposed |
-| [0007](0007-mask-from-alpha.md) | Make the mask from the alpha channel, opaque at 50% | proposed |
-| [0008](0008-output-formats-raw-and-hex.md) | Output formats: raw (default) and hex | proposed |
+| [0006](0006-nearest-color-redmean.md) | Map colors to the system palettes by nearest color (redmean) | accepted |
+| [0007](0007-mask-from-alpha.md) | Make the mask from the alpha channel, opaque at 50% | accepted |
+| [0008](0008-output-formats-raw-and-hex.md) | Output formats: raw (default) and hex | accepted |
 | [0009](0009-include-with-rez-read-function.md) | Include generated data with Rez's `$$read` function | proposed |
 | [0010](0010-cmake-helper.md) | A CMake helper to convert PNGs in Retro68 builds | proposed |
-| [0011](0011-language-and-build.md) | Write png2rez in C++ with Boost, and build it with CMake | proposed |
-| [0012](0012-type-names-without-pound-sign.md) | Write `ICN#` and `ics#` as `ICN` and `ics` on the command line | proposed |
+| [0011](0011-language-and-build.md) | Write png2rez in C++ with Boost, and build it with CMake | accepted |
+| [0012](0012-type-names-without-pound-sign.md) | Write `ICN#` and `ics#` as `ICN` and `ics` on the command line | accepted |
+| [0013](0013-palettes-as-data-files.md) | Keep the palettes as data files, compiled in by CMake | proposed |
+| [0014](0014-tests-with-boost-test-and-ctest.md) | Test with Boost.Test and CTest | proposed |

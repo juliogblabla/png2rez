@@ -12,3 +12,12 @@ All notable changes to this project are listed here. The format follows
   architecture decision records.
 - Design proposal: command line, conversion steps, resource formats,
   palettes and build integration (docs/DESIGN.md, ADR-0003 to ADR-0012).
+- The `png2rez` command-line tool: converts a PNG into the data of an
+  `ICON`, `ICN#`, `icl4`, `icl8`, `ics#`, `ics4` or `ics8` resource
+  (`-t`, with `ICN` and `ics` for the `#` types), as raw bytes or Rez hex
+  lines (`-f raw|hex`), to a file or the standard output (`-o`). Checks
+  the size, makes the mask from alpha (opaque at 50%), maps colors to the
+  system palettes by redmean distance.
+- Unit and command-line tests (`ctest`).
+- Sample `samples/icon-family`: builds a MacBinary resource file with an
+  icon family from two PNGs, with png2rez and Retro68's Rez.

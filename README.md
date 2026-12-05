@@ -17,7 +17,7 @@ ResEdit on an emulated Mac, or keeping them as hexadecimal data in `.r`
 files that nobody can review as images. png2rez keeps the PNGs as the
 source and makes the resources during the build.
 
-## How it will work
+## How it works
 
 ```sh
 png2rez myicon-16.png -t ics8 -o myicon-ics8.bin
@@ -31,12 +31,35 @@ includes it:
 data 'ics8' (128) { $$read("myicon-ics8.bin") };
 ```
 
-and a CMake helper runs png2rez for every icon as part of a Retro68
-build. See [docs/DESIGN.md](docs/DESIGN.md) for the full design.
+The types are `ICON`, `ICN` (for `ICN#`), `icl4`, `icl8`, `ics` (for
+`ics#`), `ics4` and `ics8`. With `-f hex`, png2rez writes Rez `$"..."`
+lines to paste into a `data` statement instead. `png2rez --help` lists
+the options. Images are never resized: draw a 32×32 and a 16×16 PNG.
+
+Later, a CMake helper will run png2rez for every icon as part of a
+Retro68 build. See [docs/DESIGN.md](docs/DESIGN.md) for the full design.
+
+## Building
+
+You need CMake, a C++17 compiler and Boost (as for Retro68). Clone with
+the stb submodule:
+
+```sh
+git clone --recursive https://github.com/juliogblabla/png2rez.git
+cd png2rez
+cmake -S . -B build
+cmake --build build
+(cd build && ctest)
+```
+
+The tool is `build/png2rez`. If CMake finds Retro68's Rez, the build also
+makes the [samples](samples/README.md), such as a resource file with an
+icon family to open in ResEdit. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Status
 
-Early development: the repository is set up, the tool is not written yet.
+Early development: the command-line tool works (version 0.1.0, not
+released); the CMake helper for Retro68 projects is not written yet.
 See [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation

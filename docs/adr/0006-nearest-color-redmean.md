@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-04
 ---
 
@@ -44,8 +44,8 @@ and [Macintosh 8-bit System Palette](https://lospec.com/palette-list/macintosh-8
 - Good: predictable, simple to test, exact for palette colors.
 - Bad: smooth gradients become bands. A future `--strict` option could
   fail on colors that are not in the palette, so artists notice.
-- Open: Lospec's 8-bit palette is in reverse order (black first) and some
-  values may differ from the real `clut` 8. Pixel values are indexes, so
-  the order must be the system's when the file is committed. The values
-  are verified later, first by looking at converted icons on a real Mac
-  (see section 2.4 of [DESIGN.md](../DESIGN.md#24-palettes)).
+- Open: Lospec's 8-bit palette is in reverse order (black first); the
+  copy in `palettes/` is in the system's order. Four of its values (the
+  darkest step of each ramp, `0b` instead of `11`) may differ from the
+  real `clut` 8. They are verified later, first by looking at converted
+  icons on a real Mac (see section 2.4 of [DESIGN.md](../DESIGN.md#24-palettes)).
