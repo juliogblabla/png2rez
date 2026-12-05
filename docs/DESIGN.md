@@ -92,7 +92,7 @@ png2rez INPUT.png -t TYPE [-f raw|hex] -o OUTPUT
 |---|---|
 | `-t TYPE` | The resource type to make: `ICON`, `ICN` (for `ICN#`), `icl4`, `icl8`, `ics` (for `ics#`), `ics4`, `ics8`. Case-sensitive. Required. The `#` is left out so the value needs no quoting in shells, CMake and Makefiles ([ADR-0012](adr/0012-type-names-without-pound-sign.md)). |
 | `-f raw` | Write the resource's bytes exactly (default). For the build. |
-| `-f hex` | Write Rez hexadecimal strings, ready to paste into a `data` statement. |
+| `-f hex` | Write Rez hexadecimal string literals (`$"..."`) in DeRez's layout, ready to paste into a `data` statement. |
 | `-o OUTPUT` | The output file. |
 
 Example: `png2rez myicon-16.png -t ics8 -f raw -o myicon-ics8.bin`.
@@ -154,12 +154,29 @@ of a family; it is used in alerts and dialogs.
 | 4 bits | the system's default 16-color table (`clut` 4) | index 0 is white (`FFFFFF`), 15 is black (`000000`) |
 | 8 bits | the system's default 256-color table (`clut` 8) | index 0 is white, 255 is black: a 6×6×6 color cube, then ramps of red, green, blue and gray |
 
-The palettes will be committed to the repository as data files, with
-their source. Pixel values are indexes, so the order must be exactly the
-system's. **Open:** the author's 16-color palette matches `clut` 4; the
-256-color palette found in research is in reverse order (black first) and
-some of its values look different from `clut` 8. Check it against a real
-`clut` resource (for example, DeRez of a System file) before using it.
+Pixel values are indexes, so the order must be exactly the system's.
+
+**Sources.** The author found the palettes on Lospec and downloaded them
+as `.hex` files (one `RRGGBB` color per line):
+
+| Palette | Source | Colors | Order |
+|---|---|---|---|
+| 4 bits | [Macintosh Default 16 Color](https://lospec.com/palette-list/macintosh-default-16-color) (`macintosh-default-16-color.hex`) | 16 | matches `clut` 4: white first, black last |
+| 8 bits | [Macintosh 8-bit System Palette](https://lospec.com/palette-list/macintosh-8-bit-system-palette) (`macintosh-8-bit-system-palette.hex`) | 256 | **reversed**: black first, white last |
+
+These are community copies, not Apple's own data. The palettes will be
+committed to the repository as data files, with these sources.
+
+**Verification: later.** Some values of the 8-bit file look different from
+`clut` 8 as documented (for example `0b0b0b` and `00000b`, where the gray
+and blue ramps would have `111111` and `000011`), and its order is
+reversed. Two checks are planned, not urgent:
+
+- **Manual, first:** convert test icons, put them on a real Mac, and check
+  that the colors look right.
+- **Exact:** compare with a real `clut` 8 resource, for example from the
+  System 7.5.3 disk image (`~/quadra800/system753.img`) with Retro68's
+  hfsutils and DeRez or ResInfo.
 
 ### 2.5 Build integration
 

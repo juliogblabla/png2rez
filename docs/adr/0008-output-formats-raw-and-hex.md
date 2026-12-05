@@ -22,8 +22,21 @@ icon once and paste it into a `.r` file without changing their build.
 ## Decision
 
 Chosen: **`-f raw` (the default) and `-f hex`.** Raw is what the build
-uses ([ADR-0009](0009-include-with-rez-read-function.md)); hex lines are
-formatted like DeRez output so they look familiar.
+uses ([ADR-0009](0009-include-with-rez-read-function.md)).
+
+The hex format is Rez string literals of the bytes in hexadecimal, laid
+out like DeRez's output, so it looks familiar and pastes straight into a
+`data` statement: one `$"..."` literal per line, 16 bytes per line, in
+groups of 2 bytes (4 hex digits), upper case, indented by a tab:
+
+```
+	$"0001 8000 0002 4000 0004 2000 0008 1000"
+	$"0010 0800 0020 0400 0040 0200 0080 0100"
+```
+
+DeRez's `/* ... */` comment column, which shows the bytes as text, is left
+out: it means nothing for pixel data. png2rez writes only the literals,
+not the `data 'TYPE' (ID) {` line around them.
 
 ## Consequences
 

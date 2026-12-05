@@ -34,13 +34,18 @@ Chosen: **nearest color by redmean distance, without dithering.**
   [ADR-0007](0007-mask-from-alpha.md)) are written as index 0 (white),
   whatever their color.
 
-The palettes are committed to the repository as data, with their source.
+The palettes are committed to the repository as data, with their source:
+Lospec's [Macintosh Default 16 Color](https://lospec.com/palette-list/macintosh-default-16-color)
+and [Macintosh 8-bit System Palette](https://lospec.com/palette-list/macintosh-8-bit-system-palette)
+(see section 2.4 of [DESIGN.md](../DESIGN.md#24-palettes)).
 
 ## Consequences
 
 - Good: predictable, simple to test, exact for palette colors.
 - Bad: smooth gradients become bands. A future `--strict` option could
   fail on colors that are not in the palette, so artists notice.
-- Open: the 8-bit palette data must be checked against the real `clut` 8
-  resource (order and values) before it is committed; pixel values are
-  indexes, so the order matters.
+- Open: Lospec's 8-bit palette is in reverse order (black first) and some
+  values may differ from the real `clut` 8. Pixel values are indexes, so
+  the order must be the system's when the file is committed. The values
+  are verified later, first by looking at converted icons on a real Mac
+  (see section 2.4 of [DESIGN.md](../DESIGN.md#24-palettes)).
