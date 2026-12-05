@@ -10,3 +10,5 @@ All notable changes to this project are listed here. The format follows
 
 - Repository set up: README, GPL-3.0-or-later license, design document,
   architecture decision records.
+- Design proposal: command line, conversion steps, resource formats,
+  palettes and build integration (docs/DESIGN.md, ADR-0003 to ADR-0012).

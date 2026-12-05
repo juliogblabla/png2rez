@@ -1,0 +1,46 @@
+---
+status: proposed
+date: 2026-12-04
+---
+
+# ADR-0006: Map colors to the system palettes by nearest color (redmean)
+
+## Context and problem
+
+Classic Mac icons store palette indexes, not colors: 1 bit per pixel
+(black or white), 4 bits (the system's default 16-color table, `clut` 4)
+or 8 bits (the default 256-color table, `clut` 8). Every PNG pixel must
+become an index into the palette of the requested type.
+
+## Considered options
+
+- Distance: plain RGB Euclidean distance; **redmean** (a weighted RGB
+  distance that approximates human perception); CIE Lab ΔE
+- Dithering (Floyd–Steinberg and similar) or none
+
+## Decision
+
+Chosen: **nearest color by redmean distance, without dithering.**
+
+- Redmean is a few lines of integer arithmetic and does much better than
+  plain RGB distance; Lab would add color-space conversion for little gain
+  at these sizes.
+- Icons are pixel art: dithering 16×16 and 32×32 images adds noise and
+  changes the drawing. Artists who want dithering draw it.
+- A color that is exactly in the palette maps to itself (distance 0), so
+  icons drawn with the system palette convert without change.
+- For 1-bit types the palette is white (0) and black (1).
+- Pixels outside the mask (transparent, see
+  [ADR-0007](0007-mask-from-alpha.md)) are written as index 0 (white),
+  whatever their color.
+
+The palettes are committed to the repository as data, with their source.
+
+## Consequences
+
+- Good: predictable, simple to test, exact for palette colors.
+- Bad: smooth gradients become bands. A future `--strict` option could
+  fail on colors that are not in the palette, so artists notice.
+- Open: the 8-bit palette data must be checked against the real `clut` 8
+  resource (order and values) before it is committed; pixel values are
+  indexes, so the order matters.

@@ -8,9 +8,20 @@ was chosen and why, and the consequences. The format is a trimmed-down
 To add one, copy [template.md](template.md) to the next number. Don't
 rewrite an accepted decision: write a new ADR that supersedes it, and
 change the old one's status to "superseded by ADR-NNNN". Add it to the
-table below.
+table below. A "proposed" ADR is not final until the
+author accepts it.
 
 | ADR | Decision | Status |
 |---|---|---|
 | [0001](0001-record-decisions-as-adrs.md) | Record decisions as ADRs | accepted |
 | [0002](0002-license-gpl-3.0-or-later.md) | License under GPL-3.0-or-later, like Retro68 | accepted |
+| [0003](0003-one-resource-per-run-cli.md) | A command-line tool that converts one resource per run | proposed |
+| [0004](0004-any-png-for-any-type.md) | Any PNG for any resource type: one per size, or one per depth | proposed |
+| [0005](0005-decode-with-stb-image.md) | Decode images with stb_image | proposed |
+| [0006](0006-nearest-color-redmean.md) | Map colors to the system palettes by nearest color (redmean) | proposed |
+| [0007](0007-mask-from-alpha.md) | Make the mask from the alpha channel, opaque at 50% | proposed |
+| [0008](0008-output-formats-raw-and-hex.md) | Output formats: raw (default) and hex | proposed |
+| [0009](0009-include-with-rez-read-function.md) | Include generated data with Rez's `$$read` function | proposed |
+| [0010](0010-cmake-helper.md) | A CMake helper to convert PNGs in Retro68 builds | proposed |
+| [0011](0011-language-and-build.md) | Write png2rez in C++ with Boost, and build it with CMake | proposed |
+| [0012](0012-type-names-without-pound-sign.md) | Write `ICN#` and `ics#` as `ICN` and `ics` on the command line | proposed |

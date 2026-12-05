@@ -22,7 +22,8 @@ No code yet. When there is, put the commands here.
 - **Fit Retro68:** prefer the languages, libraries and build system that
   Retro68's own host tools use, so the code can be merged there.
 - Don't make design decisions silently: propose them, and record the
-  agreed ones as ADRs.
+  agreed ones as ADRs. ADRs marked "proposed" are not final: ask before
+  implementing them, and change their status to "accepted" once agreed.
 
 ## Keeping the documents current
 
