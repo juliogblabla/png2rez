@@ -17,7 +17,7 @@ author accepts it.
 | [0002](0002-license-gpl-3.0-or-later.md) | License under GPL-3.0-or-later, like Retro68 | accepted |
 | [0003](0003-one-resource-per-run-cli.md) | A command-line tool that converts one resource per run | proposed |
 | [0004](0004-any-png-for-any-type.md) | Any PNG for any resource type: one per size, or one per depth | proposed |
-| [0005](0005-decode-with-stb-image.md) | Decode images with stb_image | proposed |
+| [0005](0005-decode-with-stb-image.md) | Decode PNGs with stb_image, from a git submodule | accepted |
 | [0006](0006-nearest-color-redmean.md) | Map colors to the system palettes by nearest color (redmean) | proposed |
 | [0007](0007-mask-from-alpha.md) | Make the mask from the alpha channel, opaque at 50% | proposed |
 | [0008](0008-output-formats-raw-and-hex.md) | Output formats: raw (default) and hex | proposed |

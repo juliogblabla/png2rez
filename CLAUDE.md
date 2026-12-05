@@ -13,12 +13,21 @@ A local Retro68 checkout is at `~/Retro68` and its build at
 
 No code yet. When there is, put the commands here.
 
+Clone with `git clone --recursive`, or run `git submodule update --init`:
+stb_image is a git submodule in `third_party/stb` (ADR-0005).
+
 ## Rules for this code
 
 - **License: GPL-3.0-or-later** (ADR-0002). Every source file starts with
   `SPDX-License-Identifier: GPL-3.0-or-later` and a copyright line. Only
   add third-party code under a GPL-3.0-compatible license, and say where
   it comes from.
+- **stb is a git submodule** pinned to stb_image v2.34 (ADR-0005). Never
+  edit files in `third_party/stb`; to upgrade, check out a newer commit
+  there, build, test, and commit the submodule. Compile it in one file
+  with `STB_IMAGE_IMPLEMENTATION` and `STBI_ONLY_PNG`. stb refuses
+  contributions made or reviewed with AI: never draft issues or pull
+  requests for it.
 - **Fit Retro68:** prefer the languages, libraries and build system that
   Retro68's own host tools use, so the code can be merged there.
 - Don't make design decisions silently: propose them, and record the

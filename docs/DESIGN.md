@@ -185,7 +185,7 @@ some of its values look different from `clut` 8. Check it against a real
 | License | GPL-3.0-or-later, like Retro68 | [0002](adr/0002-license-gpl-3.0-or-later.md) | accepted |
 | Tool shape | Command line; one PNG into one resource's data per run | [0003](adr/0003-one-resource-per-run-cli.md) | proposed |
 | Inputs | Any PNG of the right size for any type: one per size, or one per depth | [0004](adr/0004-any-png-for-any-type.md) | proposed |
-| Decoding | stb_image, copied into the repository | [0005](adr/0005-decode-with-stb-image.md) | proposed |
+| Decoding | stb_image v2.34 (PNG only), as a git submodule in `third_party/stb` | [0005](adr/0005-decode-with-stb-image.md) | accepted |
 | Colors | Nearest palette color by redmean, no dithering; transparent is white | [0006](adr/0006-nearest-color-redmean.md) | proposed |
 | Mask | From alpha, opaque at ≥ 50% | [0007](adr/0007-mask-from-alpha.md) | proposed |
 | Output | `raw` (default) and `hex` | [0008](adr/0008-output-formats-raw-and-hex.md) | proposed |
@@ -219,6 +219,9 @@ some of its values look different from `clut` 8. Check it against a real
 2. **Design proposed** (December 2026): the author's research written up
    as this document and ADR-0003 to ADR-0012. Retro68's Rez was tested:
    `read` is not supported, `$$read` works.
+3. **stb_image added** (December 2026) as a git submodule pinned to v2.34,
+   after comparing a submodule, a copied file, CMake `FetchContent`,
+   system packages and `git subtree` (ADR-0005).
 
 ---
 
@@ -226,6 +229,7 @@ some of its values look different from `clut` 8. Check it against a real
 
 - [Retro68](https://github.com/autc04/Retro68): the cross-compiler for
   classic Mac OS that png2rez is meant to join.
-- [stb_image](https://github.com/nothings/stb): the planned image decoder.
+- [stb_image](https://github.com/nothings/stb): the image decoder, a git
+  submodule in `third_party/stb`.
 - [Claude Code](https://claude.com/claude-code), an AI coding assistant,
   helped set up the repository and write the documents.
