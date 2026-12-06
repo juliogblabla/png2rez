@@ -77,6 +77,9 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 install(TARGETS png2rez RUNTIME DESTINATION bin)
+# The CMake module for other projects (cmake/png2rez.cmake); installed, it
+# finds the installed png2rez in ../../../bin.
+install(FILES cmake/png2rez.cmake DESTINATION share/png2rez/cmake)
 
 include(CTest)
 if(BUILD_TESTING)

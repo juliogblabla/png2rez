@@ -36,8 +36,41 @@ The types are `ICON`, `ICN` (for `ICN#`), `icl4`, `icl8`, `ics` (for
 lines to paste into a `data` statement instead. `png2rez --help` lists
 the options. Images are never resized: draw a 32×32 and a 16×16 PNG.
 
-Later, a CMake helper will run png2rez for every icon as part of a
-Retro68 build. See [docs/DESIGN.md](docs/DESIGN.md) for the full design.
+## Using png2rez in your Retro68 application
+
+1. Add png2rez as a git submodule:
+
+   ```sh
+   git submodule add https://github.com/juliogblabla/png2rez.git third_party/png2rez
+   git submodule update --init --recursive
+   ```
+
+2. In `CMakeLists.txt`, convert your PNGs (png2rez itself is built
+   automatically for your computer) and make Rez depend on the results:
+
+   ```cmake
+   include(third_party/png2rez/cmake/png2rez.cmake)
+   png2rez_convert(INPUT icons/app-32.png NAME app TYPES ICN icl4 icl8 OUTPUTS icon_files)
+   png2rez_convert(INPUT icons/app-16.png NAME app TYPES ics ics4 ics8 OUTPUTS icon_files)
+
+   add_application(MyApp CREATOR "MYAP" main.c app.r)
+   add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/app.r.rsrc.bin
+                      DEPENDS ${icon_files} APPEND)
+   ```
+
+3. In `app.r`, include the converted files:
+
+   ```
+   data 'ICN#' (128) { $$read("app-ICN.bin") };
+   data 'icl8' (128) { $$read("app-icl8.bin") };   /* ...and icl4, ics#, ics4, ics8 */
+   ```
+
+   For the Finder to show it as the application's icon, also add a
+   signature resource, `FREF` and `BNDL` for your creator code.
+
+[samples/retro68-app](samples/retro68-app/README.md) is a complete
+application doing all of this; [docs/DESIGN.md](docs/DESIGN.md) has the
+full design.
 
 ## Building
 
@@ -59,7 +92,7 @@ icon family to open in ResEdit. See [docs/TESTING.md](docs/TESTING.md).
 ## Status
 
 Early development: the command-line tool works (version 0.1.0, not
-released); the CMake helper for Retro68 projects is not written yet.
+released), and so does the CMake module for Retro68 projects.
 See [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation

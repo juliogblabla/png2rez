@@ -19,5 +19,10 @@ All notable changes to this project are listed here. The format follows
   the size, makes the mask from alpha (opaque at 50%), maps colors to the
   system palettes by redmean distance.
 - Unit and command-line tests (`ctest`).
+- CMake module `cmake/png2rez.cmake` with `png2rez_convert`, for other
+  projects: builds png2rez from a git submodule for the development
+  machine, and adds a build step per PNG and resource type.
+- Sample `samples/retro68-app`: a Retro68 application whose icon is made
+  by png2rez during its build.
 - Sample `samples/icon-family`: builds a MacBinary resource file with an
   icon family from two PNGs, with png2rez and Retro68's Rez.

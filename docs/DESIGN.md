@@ -15,7 +15,7 @@ The [tools](#6-tools) used, including the AI assistant, are listed at the
 end.
 
 Version described: 0.1.0, in development (December 2026): the command-line
-tool works; the CMake helper is not written yet.
+tool and the CMake module (`png2rez_convert`) work.
 Decisions marked "proposed" are not final.
 
 ---
@@ -204,7 +204,8 @@ darkest step of the red, green, blue and gray ramps is `0b` instead of
 | `src/output.cpp` | Hex output in DeRez's layout. |
 | `palettes/` | The color tables, one `rrggbb` per line, and their sources. |
 | `tests/` | Unit tests, command-line tests and their images ([TESTING.md](TESTING.md)). |
-| `samples/` | png2rez with Retro68's Rez: `icon-family` builds a resource file with an icon family to open in ResEdit ([samples/README.md](../samples/README.md)). Built when CMake finds Rez. |
+| `cmake/png2rez.cmake` | The CMake module for other projects: `png2rez_convert` ([2.6](#26-build-integration)). |
+| `samples/` | png2rez with Retro68 ([samples/README.md](../samples/README.md)): `icon-family` builds a resource file with an icon family to open in ResEdit; `retro68-app` is a Retro68 application using the CMake module, built as an external project. Built when CMake finds Rez (and Retro68's toolchain file). |
 | `third_party/stb` | stb, a git submodule (ADR-0005). |
 
 Everything except `main.cpp` is a static library, `png2rez_core`, shared by
@@ -212,17 +213,33 @@ the tool and the unit tests.
 
 ### 2.6 Build integration
 
-- **Rez:** the `.r` file includes each generated file with
-  `data 'TYPE' (ID) { $$read("FILE") };`. Retro68's Rez does not support
-  MPW's `read` statement yet, and crashes if a `$$read` file is missing
-  ([ADR-0009](adr/0009-include-with-rez-read-function.md)).
-- **CMake:** a helper function runs png2rez for each PNG and type, into
-  the build directory, and makes the Rez step depend on the outputs:
-  Retro68's `add_application` otherwise rebuilds a `.r` file only when
-  that file itself changes ([ADR-0010](adr/0010-cmake-helper.md)).
-- **Open:** how the `.r` file names the generated files reliably (`$$read`
-  paths are relative to where Rez runs). Decided when the CMake helper is
-  written.
+How a Retro68 project uses png2rez ([ADR-0010](adr/0010-cmake-helper.md));
+[`samples/retro68-app`](../samples/retro68-app/README.md) is a complete
+example.
+
+- **png2rez as a git submodule**, for example `third_party/png2rez` (with
+  `--recursive`, for png2rez's own stb submodule).
+- **The CMake module** `cmake/png2rez.cmake`, included by the project.
+  `png2rez_convert(INPUT png TYPES ... [NAME] [FORMAT] [OUTPUT_DIRECTORY]
+  [OUTPUTS var])` adds one build step per type, writing
+  `<NAME>-<TYPE>.bin` into `CMAKE_CURRENT_BINARY_DIR`. png2rez itself is a
+  program for the development machine, so the module builds it from the
+  submodule with `ExternalProject_Add`, as a separate project without
+  Retro68's toolchain file. With `PNG2REZ_EXECUTABLE`, or installed (later
+  with Retro68), it uses that program instead.
+- **Rez:** the `.r` file includes each file by name,
+  `data 'TYPE' (ID) { $$read("NAME-TYPE.bin") };`. `add_application` runs
+  Rez in `CMAKE_CURRENT_BINARY_DIR`, where the files are
+  ([ADR-0009](adr/0009-include-with-rez-read-function.md)). Retro68's Rez
+  has no `read` statement and crashes if a `$$read` file is missing.
+- **Dependencies:** `add_application` makes the Rez step depend on the
+  `.r` file only; after it, the project adds the converted files with
+  `add_custom_command(OUTPUT ${CMAKE_CURRENT_BINARY_DIR}/app.r.rsrc.bin
+  DEPENDS ${icon_files} APPEND)`.
+- **Application icons** also need a signature resource (the creator code
+  given to `add_application`), `FREF` and `BNDL` in the `.r` file, as in
+  [ssheven](https://github.com/cy384/ssheven), which shows its icons in the
+  Finder this way with no other step.
 
 ---
 
@@ -238,8 +255,8 @@ the tool and the unit tests.
 | Colors | Nearest palette color by redmean, no dithering; transparent is white | [0006](adr/0006-nearest-color-redmean.md) | accepted |
 | Mask | From alpha, opaque at ≥ 50% | [0007](adr/0007-mask-from-alpha.md) | accepted |
 | Output | `raw` (default) and `hex` | [0008](adr/0008-output-formats-raw-and-hex.md) | accepted |
-| Rez | `data` with `$$read`, since Retro68's Rez lacks `read` | [0009](adr/0009-include-with-rez-read-function.md) | proposed |
-| CMake | A helper function that also fixes Rez dependencies | [0010](adr/0010-cmake-helper.md) | proposed |
+| Rez | `data` with `$$read("name")`; the files in the directory where Rez runs | [0009](adr/0009-include-with-rez-read-function.md) | accepted |
+| CMake | png2rez as a git submodule, built with `ExternalProject_Add`; module `cmake/png2rez.cmake` with `png2rez_convert` | [0010](adr/0010-cmake-helper.md) | accepted |
 | Language | C++ with CMake and Boost (`program_options`), like Retro68's host tools | [0011](adr/0011-language-and-build.md) | accepted |
 | Type names | `-t ICN` and `-t ics` for `ICN#` and `ics#`, no `#` on the command line | [0012](adr/0012-type-names-without-pound-sign.md) | accepted |
 | Palette data | `palettes/*.hex`, compiled in by CMake | [0013](adr/0013-palettes-as-data-files.md) | proposed |
@@ -258,6 +275,8 @@ the tool and the unit tests.
 - **`--strict`:** fail when a pixel's color is not exactly in the palette.
 - **Retro68 Rez:** add the `read` statement and fix the crash on a missing
   `$$read` file, as contributions to Retro68.
+- **An icon-family CMake function** on top of `png2rez_convert`, which
+  could also add the `.r` file's dependencies (ADR-0010; to be discussed).
 - **Integration into Retro68** itself.
 
 ---
@@ -287,6 +306,12 @@ the tool and the unit tests.
    all six resources look right. The sample uses only five colors (red,
    green, blue, yellow, black), so this doesn't check the whole palette
    yet.
+6. **Integration into other projects** (December 2026): alternatives
+   researched for piscsi-client-mac (ADR-0010). Chosen: png2rez as a git
+   submodule built with `ExternalProject_Add`, the CMake module with
+   `png2rez_convert`, and `$$read` by name (ADR-0009). Tested with
+   `samples/retro68-app`, a Retro68 application with its icon, `FREF` and
+   `BNDL` as in ssheven.
 
 ---
 

@@ -1,15 +1,16 @@
 ---
-status: proposed
-date: 2026-12-04
+status: accepted
+date: 2026-12-05
 ---
 
-# ADR-0009: Include generated data with Rez's `$$read` function
+# ADR-0009: Include generated data with Rez's `$$read`, by name in Rez's directory
 
 ## Context and problem
 
-The developer's `.r` file must pull the raw data png2rez generated
-([ADR-0008](0008-output-formats-raw-and-hex.md)) into a resource. Apple's
-MPW Rez has a `read` statement for this:
+The developer's `.r` file must pull the data png2rez generated
+([ADR-0008](0008-output-formats-raw-and-hex.md)) into a resource, and it
+must find the generated file. Apple's MPW Rez has a `read` statement for
+this:
 
 ```
 read 'icl8' (128) "myicon-icl8.bin";
@@ -26,25 +27,47 @@ Tested on 2026-12-04 with Retro68's Rez (`~/Retro68-build/build-host/Rez/Rez`):
 - `$$read` opens the file name as given: a relative path is relative to
   the directory Rez runs in, not to the `.r` file.
 
+Tested on 2026-12-05, for finding the file:
+
+- Retro68's `add_application` runs Rez with no `WORKING_DIRECTORY`, so in
+  the build directory of the project's `CMakeLists.txt`
+  (`CMAKE_CURRENT_BINARY_DIR`) with the Makefile generator. (Ninja not
+  tested.)
+- Projects can add directories to Rez's include path
+  (`list(APPEND REZ_INCLUDE_PATH dir)` before `add_application`), but not
+  other Rez flags such as `-D`.
+- `data 'ics#' (128) {` + `#include "icon-ics.r"` + `};`, with png2rez's
+  `-f hex` output found through the include path, works.
+- `$$read(GEN "/icon-ics.bin")` with `-DGEN="..."` on Rez's command line
+  works, but `add_application` can't pass `-D`.
+
 ## Considered options
 
-- **`data` with `$$read`**, which works today
-- Add the `read` statement to Retro68's Rez first, and use it
-- Have png2rez write hex and the `.r` file `#include` it
+- **`$$read("name")`, with png2rez's files written into the directory
+  where Rez runs**
+- `-f hex` output and `#include`, with the files' directory added to
+  `REZ_INCLUDE_PATH`
+- `$$read` with an absolute path from a `-D` define (needs a change to
+  Retro68's `add_application`)
+- Add the `read` statement to Retro68's Rez first
 
 ## Decision
 
-Chosen: **`data ... { $$read("...") };`**, because it works with
-Retro68's Rez as it is. Adding `read` (and fixing the crash) is a good
-upstream contribution to Retro68, to do alongside the integration of
-png2rez; then the documentation can recommend `read`.
+Chosen: **`data ... { $$read("name") };`, with the generated files in
+`CMAKE_CURRENT_BINARY_DIR`**, the directory where `add_application` runs
+Rez. `png2rez_convert` ([ADR-0010](0010-cmake-helper.md)) writes there by
+default, as `<name>-<TYPE>.bin`. It works with Retro68 as it is, keeps
+png2rez's raw output as the build format, and the `.r` file names each
+file plainly.
+
+Adding `read` to Retro68's Rez (and fixing the crash) remains future work.
 
 ## Consequences
 
-- Good: no change to Retro68 needed for the first version.
-- Bad: until Rez is fixed, a missing file crashes the build instead of
-  giving a clear message; the CMake helper must make sure the files exist
-  before Rez runs (it does, through dependencies).
-- Open: how the `.r` file names the generated file reliably (an absolute
-  path passed by CMake as a Rez `-D` define, or a known working
-  directory). Decided with [ADR-0010](0010-cmake-helper.md).
+- Good: no change to Retro68 needed; plain file names in the `.r` file.
+- Bad: it relies on the directory Rez runs in. If Retro68 or a CMake
+  generator ran Rez elsewhere, the `.r` files would need another way (the
+  `#include` option above is the tested fallback).
+- Bad: until Rez is fixed, a missing file crashes Rez instead of giving a
+  clear message; the build's dependencies make sure the files exist
+  before Rez runs.

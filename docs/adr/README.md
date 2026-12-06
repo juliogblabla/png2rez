@@ -21,8 +21,8 @@ author accepts it.
 | [0006](0006-nearest-color-redmean.md) | Map colors to the system palettes by nearest color (redmean) | accepted |
 | [0007](0007-mask-from-alpha.md) | Make the mask from the alpha channel, opaque at 50% | accepted |
 | [0008](0008-output-formats-raw-and-hex.md) | Output formats: raw (default) and hex | accepted |
-| [0009](0009-include-with-rez-read-function.md) | Include generated data with Rez's `$$read` function | proposed |
-| [0010](0010-cmake-helper.md) | A CMake helper to convert PNGs in Retro68 builds | proposed |
+| [0009](0009-include-with-rez-read-function.md) | Include generated data with Rez's `$$read`, by name in Rez's directory | accepted |
+| [0010](0010-cmake-helper.md) | A CMake module; png2rez built from a git submodule | accepted |
 | [0011](0011-language-and-build.md) | Write png2rez in C++ with Boost, and build it with CMake | accepted |
 | [0012](0012-type-names-without-pound-sign.md) | Write `ICN#` and `ics#` as `ICN` and `ics` on the command line | accepted |
 | [0013](0013-palettes-as-data-files.md) | Keep the palettes as data files, compiled in by CMake | proposed |

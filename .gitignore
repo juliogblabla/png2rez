@@ -1,5 +1,6 @@
-# Build output (cmake -B build)
+# Build output (cmake -B build; samples/retro68-app in build-app)
 /build/
+/build-*/
 
 # Editors and IDEs
 .vscode/

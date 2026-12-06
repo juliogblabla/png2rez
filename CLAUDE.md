@@ -20,7 +20,10 @@ cmake --build build              # must finish with no warnings
 Clone with `git clone --recursive`, or run `git submodule update --init`:
 stb_image is a git submodule in `third_party/stb` (ADR-0005). Retro68's
 Rez is at `~/Retro68-build/toolchain/bin/Rez`; when CMake finds it, the
-build also makes the samples in `samples/` (see samples/README.md). You can't look at icons on a Mac: say what you couldn't check, and
+build also makes `samples/icon-family`, and `samples/retro68-app` (a
+separate Retro68 project, built as an external project with Retro68's
+toolchain file found next to Rez). The build must stay free of warnings
+there too. You can't look at icons on a Mac: say what you couldn't check, and
 add cases to [docs/TESTING.md](docs/TESTING.md).
 
 ## Rules for this code
