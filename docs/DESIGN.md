@@ -261,6 +261,7 @@ example.
 | Type names | `-t ICN` and `-t ics` for `ICN#` and `ics#`, no `#` on the command line | [0012](adr/0012-type-names-without-pound-sign.md) | accepted |
 | Palette data | `palettes/*.hex`, compiled in by CMake | [0013](adr/0013-palettes-as-data-files.md) | proposed |
 | Tests | Boost.Test unit tests and command-line tests, run by CTest | [0014](adr/0014-tests-with-boost-test-and-ctest.md) | proposed |
+| PICT | Extended version 2, one pixel-image opcode; `-c bw\|mac16\|mac256\|png\|rgb`; `-t pltt` from an indexed PNG; a mask region from alpha | [0015](adr/0015-pict-pictures.md) | proposed |
 
 ---
 
@@ -312,6 +313,11 @@ example.
    `png2rez_convert`, and `$$read` by name (ADR-0009). Tested with
    `samples/retro68-app`, a Retro68 application with its icon, `FREF` and
    `BNDL` as in ssheven.
+7. **PICT researched** (December 2026): the picture format, its
+   pixel-image opcodes and how QuickDraw maps a picture's colors to the
+   screen, and how a picture can carry a mask (a region), from Inside
+   Macintosh and Apple's technical notes. Design
+   proposed in ADR-0015.
 
 ---
 

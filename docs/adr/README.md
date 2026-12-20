@@ -27,3 +27,4 @@ author accepts it.
 | [0012](0012-type-names-without-pound-sign.md) | Write `ICN#` and `ics#` as `ICN` and `ics` on the command line | accepted |
 | [0013](0013-palettes-as-data-files.md) | Keep the palettes as data files, compiled in by CMake | proposed |
 | [0014](0014-tests-with-boost-test-and-ctest.md) | Test with Boost.Test and CTest | proposed |
+| [0015](0015-pict-pictures.md) | PICT pictures: one pixel-image opcode, system palettes, chosen depth, mask region | proposed |
