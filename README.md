@@ -36,6 +36,27 @@ The types are `ICON`, `ICN` (for `ICN#`), `icl4`, `icl8`, `ics` (for
 lines to paste into a `data` statement instead. `png2rez --help` lists
 the options. Images are never resized: draw a 32×32 and a 16×16 PNG.
 
+In a Retro68 application, the whole flow looks like this:
+
+**1. Draw the icons as PNG files**, one for each size and color depth, or
+one for each size and let png2rez reduce the colors.
+
+<img src="docs/images/screenshot-01-png-icons.png" width="720" alt="A Finder window with 18 PNG files: the app, prefs and strip icons, each at 16 and 32 pixels in 1, 4 and 8 bits">
+
+**2. List them in `CMakeLists.txt`**, so that the build converts them.
+
+<img src="docs/images/screenshot-02-cmakelists.png" width="720" alt="CMakeLists.txt including png2rez.cmake and calling png2rez_convert once for each PNG file and resource type">
+
+**3. Include the converted files in a `.r` file**, which Rez compiles into
+the application's resources.
+
+<img src="docs/images/screenshot-03-rez.png" width="600" alt="bundle.r reading each converted .bin file into an ICN#, icl4, icl8, ics#, ics4 or ics8 resource, followed by the FREF and BNDL resources">
+
+**4. The icons are in the application**, here opened in ResEdit on an
+emulated Mac.
+
+<img src="docs/images/screenshot-04-resedit-bndl.png" width="720" alt="ResEdit showing the application's BNDL resource, with the black and white, 16-color and 256-color icons in both sizes for the APPL, TEXT and sdev file types">
+
 ## Using png2rez in your Retro68 application
 
 1. Add png2rez as a git submodule:
