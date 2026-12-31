@@ -176,19 +176,18 @@ These are community copies, not Apple's own data. They are in
 system's order, and compiled into png2rez by CMake
 ([ADR-0013](adr/0013-palettes-as-data-files.md)).
 
-**Verification: later.** Compared with the layout documented for `clut` 8,
-the 8-bit file (in system order) differs in four entries only: the
-darkest step of the red, green, blue and gray ramps is `0b` instead of
-`11` (indexes 224, 234, 244 and 254). Two checks are planned, not urgent:
+**Verified** (2026-12-31) against the `clut` 4 ("4BitStd") and `clut` 8
+("8BitStd") resources in a Quadra 800's ROM, whose own checksum is correct.
+The 4-bit palette matched. In the 8-bit one, four of Lospec's colors were
+wrong and are corrected in `palettes/`: the darkest step of the red, green,
+blue and gray ramps is `11`, not `0b` (indexes 224, 234, 244 and 254). The
+tables are in the ROM only: the files of the System 7.5.3 disk don't have
+them. A 16-bit component in the ROM is reduced to its high byte: in
+`clut` 8 both bytes are always equal, but not in `clut` 4 (its yellow is
+`FC00 F37D 052F`), so that one is rounded down to 8 bits.
 
-- **Manual, first:** convert test icons, put them on a real Mac, and check
-  that the colors look right. Started: the `samples/icon-family` icons
-  look right in ResEdit, but they use only five colors; an image with
-  many palette colors, including the darkest ramp steps, is still to
-  check.
-- **Exact:** compare with a real `clut` 8 resource, for example from the
-  System 7.5.3 disk image (`~/quadra800/system753.img`) with Retro68's
-  hfsutils and DeRez or ResInfo.
+Still to check by eye on a Mac: an image with many palette colors. The
+`samples/icon-family` icons look right in ResEdit, but use only five.
 
 ### 2.5 Source tree
 
@@ -369,6 +368,9 @@ the mask, which it writes as white (ADR-0006).
    Extension from System 7.5.3. The 18 icons extracted from the author's
    PiSCSI application, converted back by png2rez, are identical to the
    data it was built with.
+10. **Palettes verified** (December 2026) against the color tables in a
+    Quadra 800's ROM (section 2.4). Four dark colors of the 8-bit palette
+    were wrong in the source, and are corrected.
 
 ---
 

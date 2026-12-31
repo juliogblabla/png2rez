@@ -31,3 +31,9 @@ All notable changes to this project are listed here. The format follows
   by png2rez during its build.
 - Sample `samples/icon-family`: builds a MacBinary resource file with an
   icon family from two PNGs, with png2rez and Retro68's Rez.
+
+### Fixed
+
+- The darkest red, green, blue and gray of the 256-color palette, which
+  were slightly too dark (`0b` instead of `11`). The palettes now match the
+  color tables in a Mac's ROM.

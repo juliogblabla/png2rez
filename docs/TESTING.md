@@ -37,7 +37,7 @@ finishes shows that Rez accepts png2rez's output.
 ## Manual: on a Mac
 
 Whether the colors look right can only be judged on a Mac (a real one, or
-an emulator). This is also the first check of the palettes
+an emulator). The palettes themselves are verified against a Mac's ROM
 ([DESIGN.md](DESIGN.md#24-palettes)).
 
 - [ ] Copy `IconFamily.bin` from the sample to the Mac (see
@@ -53,8 +53,6 @@ an emulator). This is also the first check of the palettes
 For rez2png:
 
 - [ ] Extract the icons of an application, and compare the PNGs with the
-      same icons in ResEdit: colors, and the shape of the mask. The
-      darkest red, green, blue and gray of the 8-bit palette are not
-      verified yet ([DESIGN.md](DESIGN.md#24-palettes)).
+      same icons in ResEdit: colors, and the shape of the mask.
 - [ ] A MacBinary II or III file made by a Mac program (not by Retro68)
       can be read.

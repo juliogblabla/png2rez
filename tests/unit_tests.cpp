@@ -21,6 +21,7 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 using namespace png2rez;
 
@@ -94,6 +95,35 @@ BOOST_AUTO_TEST_CASE(system_palette_layout)
     BOOST_CHECK_EQUAL(redmeanDistance(palette256[255], {0, 0, 0}), 0);
     // clut 8 starts with a 6x6x6 color cube: pure red is index 35.
     BOOST_CHECK_EQUAL(redmeanDistance(palette256[35], {0xff, 0, 0}), 0);
+}
+
+BOOST_AUTO_TEST_CASE(clut_8_is_the_system_table)
+{
+    // The structure of clut 8, checked against the one in a Quadra 800's
+    // ROM: a cube of six levels per component without its last color
+    // (black), four ramps of ten, then black.
+    std::vector<Rgb> expected;
+    const std::uint8_t cube[] = {0xff, 0xcc, 0x99, 0x66, 0x33, 0x00};
+    for (std::uint8_t r : cube)
+        for (std::uint8_t g : cube)
+            for (std::uint8_t b : cube)
+                expected.push_back({r, g, b});
+    expected.pop_back();
+    const std::uint8_t ramp[] = {0xee, 0xdd, 0xbb, 0xaa, 0x88, 0x77, 0x55, 0x44, 0x22, 0x11};
+    for (std::uint8_t v : ramp)
+        expected.push_back({v, 0, 0});
+    for (std::uint8_t v : ramp)
+        expected.push_back({0, v, 0});
+    for (std::uint8_t v : ramp)
+        expected.push_back({0, 0, v});
+    for (std::uint8_t v : ramp)
+        expected.push_back({v, v, v});
+    expected.push_back({0, 0, 0});
+
+    BOOST_REQUIRE_EQUAL(expected.size(), palette256.size());
+    for (std::size_t i = 0; i < expected.size(); ++i)
+        BOOST_CHECK_MESSAGE(redmeanDistance(palette256[i], expected[i]) == 0,
+                            "color " << i << " is wrong");
 }
 
 BOOST_AUTO_TEST_CASE(near_colors)

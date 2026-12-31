@@ -177,7 +177,7 @@ the bytes.
 - Bad: a family gives up to six PNGs, often more than a project keeps.
 - Bad: "rez" suggests Rez source (`.r`), but the input is a compiled
   resource file. The name is kept because it mirrors png2rez.
-- Open: the palettes' four unverified entries (DESIGN.md section 2.4).
-  png2rez only compares with them, but rez2png **writes them into files**,
-  so they matter more. The disk's files have no `clut` 4 or 8 to compare
-  with; they are probably in the ROM.
+- Resolved (2026-12-31): the four doubtful entries of the 8-bit palette
+  were wrong, and are corrected from the `clut` 8 in a Mac's ROM (DESIGN.md
+  section 2.4). rez2png writes these colors into files, so they matter more
+  than for png2rez.

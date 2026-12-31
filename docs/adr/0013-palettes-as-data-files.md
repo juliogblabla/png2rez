@@ -9,8 +9,9 @@ date: 2026-12-04
 
 png2rez needs the system's 16-color and 256-color tables
 ([ADR-0006](0006-nearest-color-redmean.md)). They come from Lospec as
-`.hex` files, one `rrggbb` color per line, and are still to be verified
-against a real `clut` resource. The data should be easy to review, to
+`.hex` files, one `rrggbb` color per line, and were verified later
+against real `clut` resources (section 2.4 of
+[DESIGN.md](../DESIGN.md#24-palettes)). The data should be easy to review, to
 compare with its source and to correct, and png2rez should not need any
 file at run time.
 
@@ -28,7 +29,8 @@ in the repository, compiled in by CMake.** `CMakeLists.txt` reads them,
 checks the number of colors and their format, and fills in
 `src/palettes.cpp.in`; CMake configures again when a file changes.
 `palettes/README.md` records the sources and the changes made (the 8-bit
-file is in reverse order compared with Lospec's).
+file is in reverse order compared with Lospec's, with four colors
+corrected).
 
 ## Consequences
 
