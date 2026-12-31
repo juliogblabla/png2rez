@@ -8,6 +8,9 @@ repository, and convert them seamlessly as part of your build into `ICON`,
 `ICN#`, `ics#`, `icl4`, `icl8`, `ics4` and `ics8` resources. Colors are
 remapped to the Mac's default 16-color and 256-color palettes.
 
+Already have icons in a classic application?
+[`rez2png`](#extracting-icons-rez2png) extracts them into PNG files.
+
 ## Why
 
 Modern tools make PNG files easy to draw, commit, preview and compare,
