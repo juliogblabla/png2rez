@@ -19,6 +19,13 @@ kinds of tests:
   and hex output, and errors (wrong size, unknown type or format, missing
   type, missing or non-PNG input), checking that no file is written.
 
+- **rez2png** (only when it is built): `tests/rez2png_unit_tests.cpp`
+  checks finding icons and masks, and damaged files. The Macintosh files
+  are built byte by byte in `tests/mac_file.h`, without Retro68's code;
+  `make_test_files` writes them for the command-line tests.
+  `rez2png_files` extracts a family, checks `--overwrite`, and converts
+  the PNGs back with png2rez: the bytes must be the same.
+
 ## With Rez
 
 When CMake finds Retro68's Rez, the build also makes the sample
@@ -42,3 +49,12 @@ an emulator). This is also the first check of the palettes
 - [ ] Colors drawn with the system palette look exactly the same.
 - [ ] The mask: the icon's outline and selected (dark) state are right.
 - [ ] Compare with the same icon drawn in ResEdit, if available.
+
+For rez2png:
+
+- [ ] Extract the icons of an application, and compare the PNGs with the
+      same icons in ResEdit: colors, and the shape of the mask. The
+      darkest red, green, blue and gray of the 8-bit palette are not
+      verified yet ([DESIGN.md](DESIGN.md#24-palettes)).
+- [ ] A MacBinary II or III file made by a Mac program (not by Retro68)
+      can be read.

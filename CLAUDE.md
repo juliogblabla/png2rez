@@ -41,6 +41,9 @@ add cases to [docs/TESTING.md](docs/TESTING.md).
 - **Tests:** expected bytes in unit tests are worked out by hand from the
   layouts in docs/DESIGN.md (section 2.3), never copied from png2rez's
   output (ADR-0014). Every new option or error gets a command-line test.
+- **rez2png** (ADR-0016) is the inverse tool, built only when Retro68's
+  `libhfs` is found. Never edit `third_party/retro68-resourcefiles`: it is
+  an unmodified copy of Retro68's code.
 - **Palettes** are data in `palettes/*.hex`, compiled in by CMake
   (ADR-0013). The line order is the color index: never reorder.
 - **Quote `#`** in shell and CMake (`"ICN#"`): unquoted, it starts a

@@ -28,3 +28,4 @@ author accepts it.
 | [0013](0013-palettes-as-data-files.md) | Keep the palettes as data files, compiled in by CMake | proposed |
 | [0014](0014-tests-with-boost-test-and-ctest.md) | Test with Boost.Test and CTest | proposed |
 | [0015](0015-pict-pictures.md) | PICT pictures: one pixel-image opcode, system palettes, chosen depth, mask region | proposed |
+| [0016](0016-rez2png-extract-icons.md) | rez2png: extract icons from a resource fork into PNG files | accepted |

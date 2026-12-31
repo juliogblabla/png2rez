@@ -72,6 +72,23 @@ the options. Images are never resized: draw a 32×32 and a 16×16 PNG.
 application doing all of this; [docs/DESIGN.md](docs/DESIGN.md) has the
 full design.
 
+## Extracting icons: rez2png
+
+`rez2png` does the opposite: it extracts the icons of an existing
+application or resource file into PNG files, with their masks as
+transparency.
+
+```sh
+rez2png MyApp.bin -l                      # list the icons
+rez2png MyApp.bin -o icons                # icons/MyApp-128-icl8.png, ...
+rez2png MyApp.bin -o icons -t icl8 -i 128 # only this one
+```
+
+It reads MacBinary II and III (`.bin`), AppleSingle (`.as`) and AppleDouble
+files and, on macOS, files with a resource fork; not MacBinary I. It never
+replaces a PNG unless you add `--overwrite`. Icons in compressed resources,
+found in some of Apple's software, are skipped with a warning.
+
 ## Building
 
 You need CMake, a C++17 compiler and Boost (as for Retro68). Clone with
@@ -85,13 +102,16 @@ cmake --build build
 (cd build && ctest)
 ```
 
-The tool is `build/png2rez`. If CMake finds Retro68's Rez, the build also
+The tools are `build/png2rez` and `build/rez2png`. rez2png also needs
+Boost.Filesystem and a Retro68 build, for its `libhfs`; without them CMake
+says that it is skipped. If Retro68 is not in `~/Retro68-build`, set
+`HFS_INCLUDE_DIR` and `HFS_LIBRARY`. If CMake finds Retro68's Rez, the build also
 makes the [samples](samples/README.md), such as a resource file with an
 icon family to open in ResEdit. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Status
 
-Early development: the command-line tool works (version 0.1.0, not
+Early development: the command-line tools work (version 0.1.0, not
 released), and so does the CMake module for Retro68 projects.
 See [CHANGELOG.md](CHANGELOG.md).
 

@@ -18,6 +18,11 @@ All notable changes to this project are listed here. The format follows
   lines (`-f raw|hex`), to a file or the standard output (`-o`). Checks
   the size, makes the mask from alpha (opaque at 50%), maps colors to the
   system palettes by redmean distance.
+- The `rez2png` command-line tool, the inverse of png2rez: extracts the
+  icons of a Macintosh file's resource fork (MacBinary II or III,
+  AppleSingle, AppleDouble, or a real one on macOS) into PNG files, with
+  the family's mask as transparency (ADR-0016). Built when Retro68's
+  `libhfs` and Boost.Filesystem are found.
 - Unit and command-line tests (`ctest`).
 - CMake module `cmake/png2rez.cmake` with `png2rez_convert`, for other
   projects: builds png2rez from a git submodule for the development

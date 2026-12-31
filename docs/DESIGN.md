@@ -15,7 +15,7 @@ The [tools](#6-tools) used, including the AI assistant, are listed at the
 end.
 
 Version described: 0.1.0, in development (December 2026): the command-line
-tool and the CMake module (`png2rez_convert`) work.
+tools (png2rez and rez2png) and the CMake module (`png2rez_convert`) work.
 Decisions marked "proposed" are not final.
 
 ---
@@ -201,15 +201,22 @@ darkest step of the red, green, blue and gray ramps is `0b` instead of
 | `src/icon.cpp` | The resource types, the size check, the mask and the packing. |
 | `src/palette.cpp` | Redmean distance, nearest color, the 1-bit palette. |
 | `src/palettes.cpp.in` | Template for the 16- and 256-color tables, filled in by CMake from `palettes/`. |
-| `src/output.cpp` | Hex output in DeRez's layout. |
+| `src/output.cpp` | Hex output in DeRez's layout; writing files. |
+| `src/stb_image_write.c` | Compiles stb_image_write, for rez2png and the tests. |
+| `src/extract.cpp` | rez2png: turns icon data and a mask into an image, and an image into a PNG. |
+| `src/resources.cpp` | rez2png: reads a file with Retro68's `ResourceFile`, finds the icons and their masks. |
+| `src/rez2png.cpp` | rez2png's command line. |
 | `palettes/` | The color tables, one `rrggbb` per line, and their sources. |
 | `tests/` | Unit tests, command-line tests and their images ([TESTING.md](TESTING.md)). |
 | `cmake/png2rez.cmake` | The CMake module for other projects: `png2rez_convert` ([2.6](#26-build-integration)). |
 | `samples/` | png2rez with Retro68 ([samples/README.md](../samples/README.md)): `icon-family` builds a resource file with an icon family to open in ResEdit; `retro68-app` is a Retro68 application using the CMake module, built as an external project. Built when CMake finds Rez (and Retro68's toolchain file). |
+| `cmake/rez2png-build.cmake` | Builds rez2png, if Boost.Filesystem and Retro68's `libhfs` are found. |
 | `third_party/stb` | stb, a git submodule (ADR-0005). |
+| `third_party/retro68-resourcefiles` | Retro68's `ResourceFiles` library, an unmodified copy (ADR-0016). |
 
-Everything except `main.cpp` is a static library, `png2rez_core`, shared by
-the tool and the unit tests.
+The conversion code is a static library, `png2rez_core`, shared by the
+tools and the unit tests; `rez2png_core` adds `resources.cpp` and Retro68's
+library for rez2png only.
 
 ### 2.6 Build integration
 
@@ -241,6 +248,37 @@ example.
   [ssheven](https://github.com/cy384/ssheven), which shows its icons in the
   Finder this way with no other step.
 
+### 2.7 rez2png, the inverse tool
+
+```sh
+rez2png INPUT [-o DIRECTORY] [-t TYPE ...] [-i ID ...] [-l] [--overwrite]
+```
+
+Extracts the icons of a file's resource fork
+([ADR-0016](adr/0016-rez2png-extract-icons.md)), to move an existing
+application's icons into a source repository.
+
+1. **Read** the file with Retro68's `ResourceFile`: MacBinary II or III
+   (`.bin`), AppleSingle (`.as`), AppleDouble, or on macOS a file with a
+   real resource fork. MacBinary I and disk images are refused.
+2. **Find the icons** of the seven types, limited by `-t` and `-i`. The
+   mask of a color icon is the second half of the `ICN#` or `ics#` with
+   the same ID, wherever it is in the file. Without a usable one, the icon
+   is opaque, with a warning. Compressed resources are skipped, with a
+   warning.
+3. **Convert** the indexes to the palettes' colors. Pixels outside the
+   mask get alpha 0 and keep their color.
+4. **Write** one PNG per icon, `<input>-<ID>-<TYPE>.png`, into the `-o`
+   directory (by default the current one; made if missing). If any of them
+   exist, rez2png lists them all and writes nothing, unless `--overwrite`
+   is given.
+
+`-l` lists the icons with their names instead. The exit status is 1 if the
+file can't be read or has no matching icon.
+
+png2rez turns the PNGs back into the same bytes, except for pixels outside
+the mask, which it writes as white (ADR-0006).
+
 ---
 
 ## 3. Decisions
@@ -262,6 +300,7 @@ example.
 | Palette data | `palettes/*.hex`, compiled in by CMake | [0013](adr/0013-palettes-as-data-files.md) | proposed |
 | Tests | Boost.Test unit tests and command-line tests, run by CTest | [0014](adr/0014-tests-with-boost-test-and-ctest.md) | proposed |
 | PICT | Extended version 2, one pixel-image opcode; `-c bw\|mac16\|mac256\|png\|rgb`; `-t pltt` from an indexed PNG; a mask region from alpha | [0015](adr/0015-pict-pictures.md) | proposed |
+| rez2png | The inverse tool: a file with a resource fork in, one PNG per icon out; Retro68's `ResourceFile`, copied; masks looked up by ID | [0016](adr/0016-rez2png-extract-icons.md) | accepted |
 
 ---
 
@@ -269,6 +308,8 @@ example.
 
 - **PICT:** convert PNGs of any size into `PICT` resources, for About
   boxes and other pictures.
+- **rez2png:** compressed resources (System 7 `dcmp`), which need Apple's
+  decompression formats.
 - **Family validator:** when a family uses separate PNGs per depth, check
   that they agree:
   the same mask (alpha) at every depth of a size, since the family has only
@@ -318,6 +359,16 @@ example.
    screen, and how a picture can carry a mask (a region), from Inside
    Macintosh and Apple's technical notes. Design
    proposed in ADR-0015.
+8. **rez2png researched** (December 2026): a tool for the opposite
+   direction, from icon resources to PNGs. A prototype on Retro68's
+   resource fork parser converted the 2902 uncompressed icons of a System
+   7.5.3 disk to PNG and back with no difference inside the masks. Design
+   proposed in ADR-0016.
+9. **rez2png written** (December 2026), on Retro68's `ResourceFile`
+   (ADR-0016). Tried on Apple's Finder, SimpleText and Desktop Printer
+   Extension from System 7.5.3. The 18 icons extracted from the author's
+   PiSCSI application, converted back by png2rez, are identical to the
+   data it was built with.
 
 ---
 
