@@ -8,15 +8,16 @@
 #define BOOST_TEST_DYN_LINK
 #include <boost/test/unit_test.hpp>
 
+#include "extract.h"
 #include "icon.h"
 #include "image.h"
 #include "output.h"
 #include "palette.h"
 
-#define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 #include <string>
@@ -252,6 +253,111 @@ BOOST_AUTO_TEST_CASE(missing_or_other_files_are_errors)
     BOOST_REQUIRE(stbi_write_bmp(path.c_str(), 1, 1, 3, pixel));
     BOOST_CHECK_THROW(loadImage(path), std::runtime_error);
     std::remove(path.c_str());
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_SUITE(Extract)
+
+BOOST_AUTO_TEST_CASE(one_bit_with_mask)
+{
+    // ics#: the first pixel black, the last one of row 0 white; the mask
+    // has only those two pixels.
+    std::string bitmap(32, '\0'), mask(32, '\0');
+    bitmap[0] = '\x80';
+    mask[0] = '\x80';
+    mask[1] = '\x01';
+    Image image = extractIcon(bitmap + mask, type("ics"), mask);
+    BOOST_REQUIRE_EQUAL(image.rgba.size(), 16u * 16 * 4);
+    const std::uint8_t first[] = {0, 0, 0, 255}, second[] = {255, 255, 255, 0},
+                       last[] = {255, 255, 255, 255};
+    const std::uint8_t* p = image.rgba.data();
+    BOOST_CHECK_EQUAL_COLLECTIONS(p, p + 4, first, first + 4);
+    BOOST_CHECK_EQUAL_COLLECTIONS(p + 4, p + 8, second, second + 4);
+    BOOST_CHECK_EQUAL_COLLECTIONS(p + 60, p + 64, last, last + 4);
+}
+
+BOOST_AUTO_TEST_CASE(four_bits_high_nibble_is_left)
+{
+    std::string data(128, '\0');
+    data[0] = '\x3f'; // red (dd0806), then black
+    Image image = extractIcon(data, type("ics4"), "");
+    const std::uint8_t expected[] = {0xdd, 0x08, 0x06, 255, 0, 0, 0, 255, 255, 255, 255, 255};
+    BOOST_CHECK_EQUAL_COLLECTIONS(image.rgba.begin(), image.rgba.begin() + 12, expected,
+                                  expected + 12);
+}
+
+BOOST_AUTO_TEST_CASE(pixels_outside_the_mask_keep_their_color)
+{
+    std::string data(1024, '\0');
+    data[33] = 35; // pure red, at (1, 1)
+    std::string mask(128, '\0');
+    Image image = extractIcon(data, type("icl8"), mask);
+    const std::uint8_t expected[] = {255, 0, 0, 0};
+    BOOST_CHECK_EQUAL_COLLECTIONS(image.rgba.begin() + 132, image.rgba.begin() + 136, expected,
+                                  expected + 4);
+}
+
+BOOST_AUTO_TEST_CASE(wrong_sizes_are_errors)
+{
+    BOOST_CHECK_THROW(extractIcon(std::string(255, '\0'), type("ics8"), ""), std::runtime_error);
+    BOOST_CHECK_THROW(extractIcon(std::string(256, '\0'), type("ics8"), "x"), std::runtime_error);
+}
+
+BOOST_AUTO_TEST_CASE(png_is_lossless)
+{
+    // Every palette index, half of the pixels transparent.
+    std::string data;
+    for (int i = 0; i < 256; ++i)
+        data += char(i);
+    Image image = extractIcon(data, type("ics8"), std::string(32, '\x55'));
+    std::string path = tempPath("extract.png");
+    writeOutput(path, encodePng(image));
+    Image read = loadImage(path);
+    std::remove(path.c_str());
+    BOOST_CHECK_EQUAL(read.width, 16);
+    BOOST_CHECK(read.rgba == image.rgba);
+}
+
+BOOST_AUTO_TEST_SUITE_END()
+
+BOOST_AUTO_TEST_SUITE(Output)
+
+BOOST_AUTO_TEST_CASE(replaces_an_existing_file)
+{
+    std::string path = tempPath("replace.bin");
+    writeOutput(path, "a longer text");
+    writeOutput(path, "new");
+    std::ifstream in(path);
+    std::string text;
+    std::getline(in, text);
+    in.close();
+    std::remove(path.c_str());
+    BOOST_CHECK_EQUAL(text, "new");
+}
+
+BOOST_AUTO_TEST_CASE(what_cannot_be_opened_is_left_alone)
+{
+    namespace fs = std::filesystem;
+    // An empty directory in the way: std::remove would delete it.
+    std::string directory = tempPath("directory");
+    fs::create_directory(directory);
+    BOOST_CHECK_THROW(writeOutput(directory, "new"), std::runtime_error);
+    BOOST_CHECK(fs::exists(directory));
+    fs::remove(directory);
+
+    // A read-only file (root can write to it anyway: then nothing to check).
+    std::string path = tempPath("read-only.bin");
+    writeOutput(path, "edited");
+    fs::permissions(path, fs::perms::owner_read);
+    if (!std::ofstream(path, std::ios::app))
+    {
+        BOOST_CHECK_THROW(writeOutput(path, "new"), std::runtime_error);
+        BOOST_REQUIRE(fs::exists(path));
+        BOOST_CHECK_EQUAL(fs::file_size(path), 6u);
+    }
+    fs::permissions(path, fs::perms::owner_all);
+    fs::remove(path);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

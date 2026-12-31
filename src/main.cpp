@@ -10,8 +10,6 @@
 
 #include <boost/program_options.hpp>
 
-#include <cstdio>
-#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -22,22 +20,6 @@ using namespace png2rez;
 namespace
 {
 
-std::string typeList()
-{
-    std::string text;
-    for (const IconType& type : iconTypes())
-    {
-        std::string name = type.name;
-        if (name != type.resType)
-            name += " (" + std::string(type.resType) + ")";
-        name.resize(14, ' ');
-        text += "  " + name + std::to_string(type.size) + "x" + std::to_string(type.size) + ", " +
-                std::to_string(type.depth) + " bit" + (type.depth > 1 ? "s" : "") +
-                (type.hasMask ? ", with mask" : "") + "\n";
-    }
-    return text;
-}
-
 void usage(std::ostream& out, const po::options_description& desc)
 {
     out << "Usage: png2rez [options] input.png -t TYPE [-f raw|hex] [-o output]\n\n"
@@ -46,30 +28,6 @@ void usage(std::ostream& out, const po::options_description& desc)
         << "(alpha below 50%) are left out of the mask. Images are never resized.\n\n"
         << desc << "\nTypes:\n"
         << typeList();
-}
-
-// Writes the whole text or data, or throws. A file that couldn't be
-// written completely is removed.
-void writeOutput(const std::string& path, const std::string& bytes)
-{
-    if (path.empty() || path == "-")
-    {
-        std::cout.write(bytes.data(), std::streamsize(bytes.size()));
-        std::cout.flush();
-        if (!std::cout)
-            throw std::runtime_error("can't write to the standard output");
-        return;
-    }
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
-    if (out)
-        out.write(bytes.data(), std::streamsize(bytes.size()));
-    if (out)
-        out.close();
-    if (!out)
-    {
-        std::remove(path.c_str());
-        throw std::runtime_error("can't write " + path);
-    }
 }
 
 } // namespace

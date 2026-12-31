@@ -2,11 +2,8 @@
 # Copyright 2026 Julio Gerchman
 #
 # Samples: png2rez used with Retro68's Rez. They need Rez, which comes
-# with a Retro68 build; without it they are skipped.
-
-find_program(REZ Rez
-    HINTS "$ENV{HOME}/Retro68-build/toolchain/bin"
-    DOC "Retro68's Rez, for the samples")
+# with a Retro68 build (the main CMakeLists.txt looks for it); without it
+# they are skipped.
 
 if(NOT REZ)
     message(STATUS "Rez not found: the samples are not built. "

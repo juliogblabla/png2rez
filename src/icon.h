@@ -29,6 +29,9 @@ const std::vector<IconType>& iconTypes();
 // The type with this command-line name (case-sensitive), or nullptr.
 const IconType* findIconType(const std::string& name);
 
+// One line per type, for the help text and error messages.
+std::string typeList();
+
 // Alpha at or above this is opaque: part of the mask (ADR-0007).
 constexpr int alphaThreshold = 128;
 

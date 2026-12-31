@@ -75,6 +75,7 @@ function(_png2rez_tool out_var dep_var)
                     -DCMAKE_BUILD_TYPE=Release
                     -DBUILD_TESTING=OFF
                     -DPNG2REZ_BUILD_SAMPLES=OFF
+                    -DPNG2REZ_BUILD_REZ2PNG=OFF
                     -DCMAKE_INSTALL_PREFIX=<INSTALL_DIR>
                 INSTALL_COMMAND ""
                 BUILD_ALWAYS TRUE

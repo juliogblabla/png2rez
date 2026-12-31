@@ -2,9 +2,9 @@
 # Copyright 2026 Julio Gerchman
 #
 # Runs one command-line test (see cli_test in CMakeLists.txt):
-#   PNG2REZ  the tool
+#   TOOL     the program, png2rez or rez2png
 #   ARGS     its arguments, separated by |
-#   FAIL     TRUE if png2rez must fail (exit status not 0)
+#   FAIL     TRUE if it must fail (exit status not 0)
 #   OUTPUT   a file to check; with SIZE 0, it must not exist
 #   SIZE     the file's expected size in bytes
 #   MATCH    a regular expression the standard output and error must match
@@ -13,13 +13,13 @@ string(REPLACE "|" ";" args "${ARGS}")
 if(OUTPUT)
     file(REMOVE "${OUTPUT}")
 endif()
-execute_process(COMMAND "${PNG2REZ}" ${args}
+execute_process(COMMAND "${TOOL}" ${args}
     RESULT_VARIABLE status OUTPUT_VARIABLE out ERROR_VARIABLE err)
 
 if(FAIL AND status EQUAL 0)
-    message(FATAL_ERROR "png2rez succeeded, but should have failed:\n${out}${err}")
+    message(FATAL_ERROR "succeeded, but should have failed:\n${out}${err}")
 elseif(NOT FAIL AND NOT status EQUAL 0)
-    message(FATAL_ERROR "png2rez failed (${status}):\n${err}")
+    message(FATAL_ERROR "failed (${status}):\n${err}")
 endif()
 
 if(OUTPUT AND DEFINED SIZE AND NOT SIZE STREQUAL "")

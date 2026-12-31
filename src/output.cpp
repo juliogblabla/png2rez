@@ -3,6 +3,11 @@
 
 #include "output.h"
 
+#include <cstdio>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+
 namespace png2rez
 {
 
@@ -23,6 +28,27 @@ std::string toHex(const std::vector<std::uint8_t>& data)
         text += "\"\n";
     }
     return text;
+}
+
+void writeOutput(const std::string& path, const std::string& bytes)
+{
+    if (path.empty() || path == "-")
+    {
+        std::cout.write(bytes.data(), std::streamsize(bytes.size()));
+        std::cout.flush();
+        return;
+    }
+    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    if (!out) // not opened: whatever is there is not ours to remove
+        throw std::runtime_error("can't write " + path);
+    out.write(bytes.data(), std::streamsize(bytes.size()));
+    if (out)
+        out.close();
+    if (!out)
+    {
+        std::remove(path.c_str());
+        throw std::runtime_error("can't write " + path);
+    }
 }
 
 } // namespace png2rez

@@ -2,6 +2,7 @@
 # Copyright 2026 Julio Gerchman
 #
 # png2rez: converts PNG images into classic Macintosh icon resources.
+# rez2png: the inverse, extracts icons from resource forks (ADR-0016).
 # Built like Retro68's host tools: C++17, CMake, Boost (ADR-0011).
 
 cmake_minimum_required(VERSION 3.16)
@@ -52,11 +53,13 @@ configure_file(src/palettes.cpp.in "${CMAKE_CURRENT_BINARY_DIR}/palettes.cpp" @O
 
 # The conversion code, as a library shared by the tool and the tests.
 add_library(png2rez_core STATIC
+    src/extract.cpp
     src/icon.cpp
     src/image.cpp
     src/output.cpp
     src/palette.cpp
     src/stb_image.c
+    src/stb_image_write.c
     "${CMAKE_CURRENT_BINARY_DIR}/palettes.cpp")
 target_include_directories(png2rez_core PUBLIC src)
 target_include_directories(png2rez_core SYSTEM PRIVATE "${STB_DIR}")
@@ -65,7 +68,7 @@ target_include_directories(png2rez_core SYSTEM PRIVATE "${STB_DIR}")
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(png2rez_core PRIVATE
         $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wpedantic>)
-    set_source_files_properties(src/stb_image.c PROPERTIES COMPILE_OPTIONS -w)
+    set_source_files_properties(src/stb_image.c src/stb_image_write.c PROPERTIES COMPILE_OPTIONS -w)
 endif()
 
 add_executable(png2rez src/main.cpp)
@@ -77,6 +80,17 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 install(TARGETS png2rez RUNTIME DESTINATION bin)
+
+# Retro68's Rez, for the samples; Retro68's libhfs is found next to it.
+find_program(REZ Rez
+    HINTS "$ENV{HOME}/Retro68-build/toolchain/bin"
+    DOC "Retro68's Rez, for the samples")
+
+option(PNG2REZ_BUILD_REZ2PNG "Build rez2png (needs Retro68's libhfs and Boost.Filesystem)" ON)
+if(PNG2REZ_BUILD_REZ2PNG)
+    include(cmake/rez2png-build.cmake)
+endif()
+
 # The CMake module for other projects (cmake/png2rez.cmake); installed, it
 # finds the installed png2rez in ../../../bin.
 install(FILES cmake/png2rez.cmake DESTINATION share/png2rez/cmake)

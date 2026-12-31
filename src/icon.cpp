@@ -31,6 +31,22 @@ const IconType* findIconType(const std::string& name)
     return nullptr;
 }
 
+std::string typeList()
+{
+    std::string text;
+    for (const IconType& type : iconTypes())
+    {
+        std::string name = type.name;
+        if (name != type.resType)
+            name += " (" + std::string(type.resType) + ")";
+        name.resize(14, ' ');
+        text += "  " + name + std::to_string(type.size) + "x" + std::to_string(type.size) + ", " +
+                std::to_string(type.depth) + " bit" + (type.depth > 1 ? "s" : "") +
+                (type.hasMask ? ", with mask" : "") + "\n";
+    }
+    return text;
+}
+
 namespace
 {
 
