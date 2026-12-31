@@ -61,6 +61,9 @@ cli_test(NAME wrong_size ARGS ${DATA}/square-16.png -t icl8 -o ${OUT}/wrong_size
 cli_test(NAME unknown_type ARGS ${DATA}/square-32.png -t "ICN#" FAIL MATCH "without '#'")
 cli_test(NAME unknown_format ARGS ${DATA}/square-32.png -t ICN -f rez FAIL MATCH "raw or hex")
 cli_test(NAME missing_type ARGS ${DATA}/square-32.png FAIL MATCH "-t \\(type\\) is required")
+cli_test(NAME no_input ARGS -t ICN FAIL MATCH "give an input file")
+cli_test(NAME two_inputs ARGS ${DATA}/square-32.png ${DATA}/square-16.png -t ICN FAIL
+    MATCH "too many positional options")
 cli_test(NAME missing_input ARGS ${DATA}/missing.png -t ICN FAIL MATCH "can't read")
 cli_test(NAME not_png ARGS ${CMAKE_CURRENT_SOURCE_DIR}/CMakeLists.txt -t ICN FAIL MATCH "can't read")
 

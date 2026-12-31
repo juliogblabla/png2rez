@@ -43,7 +43,7 @@ int main(int argc, const char* argv[])
          "raw: the resource data; hex: Rez $\"...\" lines to paste into a data statement")
         ("output,o", po::value<std::string>(), "output file; the standard output if omitted or -");
     po::options_description hidden;
-    hidden.add_options()("input", po::value<std::vector<std::string>>(), "input file");
+    hidden.add_options()("input", po::value<std::string>(), "input file");
     po::options_description all;
     all.add(desc).add(hidden);
 
@@ -52,7 +52,7 @@ int main(int argc, const char* argv[])
     {
         po::store(po::command_line_parser(argc, argv)
                       .options(all)
-                      .positional(po::positional_options_description().add("input", -1))
+                      .positional(po::positional_options_description().add("input", 1))
                       .run(),
                   options);
         po::notify(options);
@@ -75,15 +75,14 @@ int main(int argc, const char* argv[])
         return 0;
     }
 
-    std::vector<std::string> inputs;
-    if (options.count("input"))
-        inputs = options["input"].as<std::vector<std::string>>();
-    if (inputs.size() != 1)
+    // More than one input is already an error: only one is declared above.
+    if (!options.count("input"))
     {
-        std::cerr << "png2rez: give exactly one input file\n\n";
+        std::cerr << "png2rez: give an input file\n\n";
         usage(std::cerr, desc);
         return 1;
     }
+    std::string input = options["input"].as<std::string>();
     if (!options.count("type"))
     {
         std::cerr << "png2rez: the option -t (type) is required\n\n";
@@ -109,7 +108,7 @@ int main(int argc, const char* argv[])
 
     try
     {
-        Image image = loadImage(inputs[0]);
+        Image image = loadImage(input);
         std::vector<std::uint8_t> data;
         try
         {
@@ -117,7 +116,7 @@ int main(int argc, const char* argv[])
         }
         catch (const std::runtime_error& e)
         {
-            throw std::runtime_error(inputs[0] + ": " + e.what());
+            throw std::runtime_error(input + ": " + e.what());
         }
         if (format == "hex")
             writeOutput(output, toHex(data));
